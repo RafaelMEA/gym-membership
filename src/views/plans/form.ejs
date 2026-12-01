@@ -15,7 +15,7 @@
        class="relative w-full max-w-lg rounded-2xl border border-line bg-panel shadow-2xl">
     <header class="flex items-start justify-between border-b border-line px-6 py-4">
       <div>
-        <h2 id="plan-form-title" class="font-display text-2xl tracking-wide text-white" data-plan-form-title><%= isEdit ? 'Edit plan' : 'Add plan' %></h2>
+        <h2 id="plan-form-title" class="font-display text-2xl tracking-wide text-white" data-modal-title><%= isEdit ? 'Edit plan' : 'Add plan' %></h2>
         <p class="mt-0.5 text-xs text-muted"><%= form.subtitle %></p>
       </div>
       <button type="button" data-close-modal aria-label="Close"
@@ -130,13 +130,13 @@
 
     <form method="post" action="" class="px-6 py-5">
       <p class="text-sm text-zinc-300">
-        Deactivate <span class="font-semibold text-white" data-deactivate-name>this plan</span>?
+        Deactivate <span class="font-semibold text-white" data-modal-slot="name">this plan</span>?
       </p>
 
       <p class="mt-3 rounded-lg border border-line bg-panel-2 px-4 py-3 text-xs leading-relaxed text-muted">
         Existing subscriptions keep their dates and prices. The plan is only removed from the list used when creating new subscriptions.
       </p>
-      <p class="mt-3 text-xs text-faint" data-deactivate-usage></p>
+      <p class="mt-3 text-xs text-faint" data-modal-slot="usage"></p>
 
       <div class="mt-6 flex justify-end gap-2 border-t border-line pt-4">
         <button type="button" data-close-modal data-initial-focus

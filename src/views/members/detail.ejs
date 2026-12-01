@@ -24,8 +24,10 @@
           Edit
         </button>
         <% if (staff.role === 'admin') { %>
-          <button type="button" data-deactivate-member
-                  data-id="<%= member.id %>" data-name="<%= member.name %>"
+          <button type="button"
+                  data-open-modal="#deactivate-member-modal"
+                  data-modal-action="/members/<%= member.id %>/remove"
+                  data-modal-slot-name="<%= member.name %>"
                   class="rounded-lg border border-line bg-panel-2 px-4 py-2 text-sm font-medium text-zinc-400 transition-colors hover:border-brand-700 hover:text-brand-400">
             Deactivate
           </button>
@@ -108,10 +110,10 @@
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-line text-left text-xs uppercase tracking-wider text-faint">
-            <th class="px-5 py-3 font-semibold">Plan</th>
-            <th class="px-5 py-3 font-semibold">Period</th>
-            <th class="px-5 py-3 font-semibold">Status</th>
-            <th class="px-5 py-3 text-right font-semibold">Auto-renew</th>
+            <th scope="col" class="px-5 py-3 font-semibold">Plan</th>
+            <th scope="col" class="px-5 py-3 font-semibold">Period</th>
+            <th scope="col" class="px-5 py-3 font-semibold">Status</th>
+            <th scope="col" class="px-5 py-3 text-right font-semibold">Auto-renew</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
@@ -149,7 +151,9 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
         </a>
       <% } else { %>
-        <button type="button" disabled class="btn btn-secondary btn-sm" aria-label="Next month">
+        <button type="button" disabled class="btn btn-secondary btn-sm"
+                aria-label="Next month — already showing the current month"
+                title="Already showing the current month">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       <% } %>
@@ -222,10 +226,10 @@
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-line text-left text-xs uppercase tracking-wider text-faint">
-            <th class="px-5 py-3 font-semibold">Reference</th>
-            <th class="px-5 py-3 font-semibold">Amount</th>
-            <th class="px-5 py-3 font-semibold">Status</th>
-            <th class="hidden px-5 py-3 font-semibold sm:table-cell">Paid at</th>
+            <th scope="col" class="px-5 py-3 font-semibold">Reference</th>
+            <th scope="col" class="px-5 py-3 font-semibold">Amount</th>
+            <th scope="col" class="px-5 py-3 font-semibold">Status</th>
+            <th scope="col" class="hidden px-5 py-3 font-semibold sm:table-cell">Paid at</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
@@ -271,7 +275,7 @@
 
     <form method="post" action="" class="px-6 py-5">
       <p class="break-words text-sm text-zinc-300">
-        Deactivate <span class="font-semibold text-white" data-deactivate-name>this member</span>?
+        Deactivate <span class="font-semibold text-white" data-modal-slot="name">this member</span>?
       </p>
       <p class="mt-3 rounded-lg border border-line bg-panel-2 px-4 py-3 text-xs leading-relaxed text-muted">
         They disappear from the front-desk directory, but subscriptions, payments and visits remain in the records.
@@ -290,20 +294,5 @@
   </form>
 </noscript>
 
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const modal = document.getElementById('deactivate-member-modal')
-    const form = modal && modal.querySelector('form')
-    const label = modal && modal.querySelector('[data-deactivate-name]')
-    document.querySelectorAll('[data-deactivate-member]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!form || !label) return
-        form.action = '/members/' + btn.dataset.id + '/remove'
-        label.textContent = btn.dataset.name || 'this member'
-        openModal(modal, btn)
-      })
-    })
-  })
-</script>
 
 <%- include('form.ejs', { form: editForm }) %>

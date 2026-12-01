@@ -198,6 +198,35 @@ function setBackgroundInert(modal, inert) {
   }
 }
 
+// Page templates configure the modal they open declaratively, so no
+// view ships its own modal script:
+//   data-modal-action   → sets the modal form's action
+//   data-modal-reset    → resets the modal form first (create mode)
+//   data-modal-title    → text for the [data-modal-title] heading
+//   data-modal-slot-*   → fills the matching [data-modal-slot="*"] text
+//   data-modal-field-*  → fills the matching named form control
+function prepareModal(modal, opener) {
+  const form = modal.querySelector('form')
+
+  const action = opener.getAttribute('data-modal-action')
+  if (form && action) form.action = action
+  if (form && opener.hasAttribute('data-modal-reset')) form.reset()
+
+  const title = opener.getAttribute('data-modal-title')
+  const titleEl = modal.querySelector('[data-modal-title]')
+  if (title !== null && titleEl) titleEl.textContent = title
+
+  for (const attr of Array.from(opener.attributes)) {
+    if (attr.name.startsWith('data-modal-slot-')) {
+      const slot = modal.querySelector('[data-modal-slot="' + attr.name.slice(16) + '"]')
+      if (slot) slot.textContent = attr.value
+    } else if (attr.name.startsWith('data-modal-field-') && form) {
+      const field = form.querySelector('[name="' + attr.name.slice(17) + '"]')
+      if (field) field.value = attr.value
+    }
+  }
+}
+
 function openModal(modal, opener) {
   const active = document.activeElement
   modalOpeners.set(
@@ -245,10 +274,13 @@ document.addEventListener('click', (e) => {
   if (!target) return
 
   const opener = target.closest('[data-open-modal]')
-  if (opener) {
+  if (opener instanceof HTMLElement) {
     const selector = opener.getAttribute('data-open-modal') || ''
     const modal = document.querySelector(selector)
-    if (modal) openModal(modal, opener instanceof HTMLElement ? opener : null)
+    if (modal instanceof HTMLElement) {
+      prepareModal(modal, opener)
+      openModal(modal, opener)
+    }
     return
   }
 
@@ -422,3 +454,16 @@ function initLiveSearch(form) {
 }
 
 document.querySelectorAll('form[data-live-search]').forEach(initLiveSearch)
+
+// Auto-fill: a [data-price-source] select copies the selected option's
+// data-price into the modal's [data-price-target] input.
+document.querySelectorAll('[data-price-source]').forEach((select) => {
+  const modal = select.closest('[data-modal]')
+  const target = modal ? modal.querySelector('[data-price-target]') : null
+  if (!target) return
+  select.addEventListener('change', () => {
+    const option = select.selectedOptions[0]
+    const price = option ? option.dataset.price : null
+    if (price) target.value = price
+  })
+})

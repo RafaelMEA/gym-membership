@@ -43,13 +43,13 @@
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-line text-left text-xs uppercase tracking-wider text-faint">
-            <th class="px-5 py-3 font-semibold">Reference</th>
-            <th class="px-5 py-3 font-semibold">Member</th>
-            <th class="px-5 py-3 font-semibold">Amount</th>
-            <th class="hidden px-5 py-3 font-semibold lg:table-cell">Method</th>
-            <th class="px-5 py-3 font-semibold">Status</th>
-            <th class="hidden px-5 py-3 font-semibold xl:table-cell">Paid on</th>
-            <th class="px-5 py-3 text-right font-semibold"><span class="sr-only">Actions</span></th>
+            <th scope="col" class="px-5 py-3 font-semibold">Reference</th>
+            <th scope="col" class="px-5 py-3 font-semibold">Member</th>
+            <th scope="col" class="px-5 py-3 font-semibold">Amount</th>
+            <th scope="col" class="hidden px-5 py-3 font-semibold lg:table-cell">Method</th>
+            <th scope="col" class="px-5 py-3 font-semibold">Status</th>
+            <th scope="col" class="hidden px-5 py-3 font-semibold xl:table-cell">Paid on</th>
+            <th scope="col" class="px-5 py-3 text-right font-semibold"><span class="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
@@ -75,10 +75,9 @@
               <td class="px-5 py-3 text-right">
                 <% if (p.canRefund) { %>
                   <button type="button"
-                          data-refund="<%= p.id %>"
-                          data-ref="<%= p.referenceNo %>"
-                          data-amount="<%= p.amount %>"
-                          data-member="<%= p.memberName %>"
+                          data-open-modal="#refund-form-modal"
+                          data-modal-action="/payments/<%= p.id %>/refund"
+                          data-modal-slot-summary="<%= p.referenceNo %> — <%= p.amount %> · <%= p.memberName %>"
                           class="btn btn-danger btn-sm">
                     Refund
                   </button>
@@ -98,29 +97,3 @@
 
 <%- include('form.ejs') %>
 
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    // Prefill the amount from the selected subscription's plan price
-    const payModal = document.getElementById('payment-form-modal')
-    const subSelect = payModal.querySelector('[name="subscription_id"]')
-    const amountInput = payModal.querySelector('[name="amount"]')
-    subSelect.addEventListener('change', () => {
-      const opt = subSelect.selectedOptions[0]
-      const price = opt ? opt.dataset.price : null
-      if (price) amountInput.value = price
-    })
-
-    // Refund modal: point the form at the chosen payment
-    const refundModal = document.getElementById('refund-form-modal')
-    const refundForm = refundModal.querySelector('form')
-    const refundLabel = refundModal.querySelector('[data-refund-label]')
-    document.querySelectorAll('[data-refund]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const d = btn.dataset
-        refundForm.action = '/payments/' + d.refund + '/refund'
-        refundLabel.textContent = d.ref + ' — ' + d.amount + ' · ' + d.member
-        openModal(refundModal, btn)
-      })
-    })
-  })
-</script>

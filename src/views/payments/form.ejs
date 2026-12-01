@@ -42,7 +42,7 @@
 
       <div>
         <label for="pay-sub" class="<%= labelCls %>">Subscription</label>
-        <select id="pay-sub" name="subscription_id" required
+        <select id="pay-sub" name="subscription_id" data-price-source required
                 class="<%= inputCls %> <%= form.fieldErrors.subscription_id ? 'border-brand-600' : 'border-line' %>" <%- errorAttrs('subscription_id', 'pay-sub') %>>
           <option value="" <%= form.values.subscription_id === '' ? 'selected' : '' %> disabled>Select a subscription…</option>
           <% formOptions.subscriptions.forEach((s) => { %>
@@ -58,7 +58,7 @@
       <div class="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
           <label for="pay-amount" class="<%= labelCls %>">Amount (₱)</label>
-          <input id="pay-amount" name="amount" type="number" min="0.01" step="0.01" value="<%= form.values.amount %>" required placeholder="550.00"
+          <input id="pay-amount" name="amount" data-price-target type="number" min="0.01" step="0.01" value="<%= form.values.amount %>" required placeholder="550.00"
                  class="<%= inputCls %> <%= form.fieldErrors.amount ? 'border-brand-600' : 'border-line' %>" <%- errorAttrs('amount', 'pay-amount') %>>
           <% if (form.fieldErrors.amount) { %>
             <p id="pay-amount-error" class="mt-1 text-xs text-brand-400"><%= form.fieldErrors.amount %></p>
@@ -136,7 +136,7 @@
     </header>
 
     <form method="post" action="" class="px-6 py-5">
-      <p class="rounded-lg border border-line bg-panel-2 px-4 py-3 text-sm text-zinc-300" data-refund-label>—</p>
+      <p class="rounded-lg border border-line bg-panel-2 px-4 py-3 text-sm text-zinc-300" data-modal-slot="summary">—</p>
 
       <div class="mt-4">
         <label for="refund-notes" class="<%= labelCls %>">Reason <span class="normal-case text-faint">optional</span></label>

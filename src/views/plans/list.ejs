@@ -4,7 +4,9 @@
     <h1 class="font-display text-4xl tracking-wide text-white">Plans</h1>
     <p class="mt-1 text-sm text-muted">Price and duration used when creating subscriptions.</p>
   </div>
-  <button type="button" data-add-plan
+  <button type="button"
+          data-open-modal="#plan-form-modal" data-modal-reset
+          data-modal-action="/plans" data-modal-title="Add plan"
           class="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-500">
     + Add plan
   </button>
@@ -35,23 +37,24 @@
           <span class="text-xs text-faint"><%= p.usage %> subscription<%= p.usage === 1 ? '' : 's' %></span>
           <div class="flex items-center gap-2">
             <button type="button"
-                    data-edit-plan
-                    data-id="<%= p.id %>"
-                    data-name="<%= p.name %>"
-                    data-description="<%= p.description ?? '' %>"
-                    data-price="<%= p.priceRaw %>"
-                    data-duration-value="<%= p.durationValue %>"
-                    data-duration-unit="<%= p.durationUnit %>"
-                    data-max-visits="<%= p.maxVisits ?? '' %>"
+                    data-open-modal="#plan-form-modal"
+                    data-modal-action="/plans/<%= p.id %>"
+                    data-modal-title="Edit plan"
+                    data-modal-field-name="<%= p.name %>"
+                    data-modal-field-description="<%= p.description ?? '' %>"
+                    data-modal-field-price="<%= p.priceRaw %>"
+                    data-modal-field-duration_value="<%= p.durationValue %>"
+                    data-modal-field-duration_unit="<%= p.durationUnit %>"
+                    data-modal-field-max_visits_per_period="<%= p.maxVisits ?? '' %>"
                     class="btn btn-secondary btn-sm">
               Edit
             </button>
             <% if (staff.role === 'admin') { %>
               <button type="button"
-                      data-deactivate-plan
-                      data-id="<%= p.id %>"
-                      data-name="<%= p.name %>"
-                      data-usage="<%= p.usage %>"
+                      data-open-modal="#deactivate-plan-modal"
+                      data-modal-action="/plans/<%= p.id %>/remove"
+                      data-modal-slot-name="<%= p.name %>"
+                      data-modal-slot-usage="<%= p.usage === 0 ? 'No subscriptions use this plan yet.' : `${p.usage} subscription${p.usage === 1 ? '' : 's'} currently use this plan — their dates and prices stay unchanged.` %>"
                       class="btn btn-danger btn-sm">
                 Deactivate
               </button>
@@ -68,65 +71,3 @@
 
 <%- include('form.ejs') %>
 
-<script>
-  // One modal serves both create and edit. Edit prefills from data
-  // attributes; server-side validation errors re-render the modal open
-  // with the submitted values, so JS only handles the happy path.
-  document.addEventListener('DOMContentLoaded', () => {
-    const modal = document.getElementById('plan-form-modal')
-    if (modal) {
-      const formEl = modal.querySelector('form')
-      const title = modal.querySelector('[data-plan-form-title]')
-      const field = (n) => formEl.querySelector('[name="' + n + '"]')
-
-      const useCreateMode = () => {
-        formEl.reset()
-        formEl.action = '/plans'
-        title.textContent = 'Add plan'
-      }
-
-      document.querySelectorAll('[data-add-plan]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          useCreateMode()
-          openModal(modal, btn)
-        })
-      })
-
-      document.querySelectorAll('[data-edit-plan]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const d = btn.dataset
-          formEl.action = '/plans/' + d.id
-          title.textContent = 'Edit plan'
-          field('name').value = d.name
-          field('description').value = d.description
-          field('price').value = d.price
-          field('duration_value').value = d.durationValue
-          field('duration_unit').value = d.durationUnit
-          field('max_visits_per_period').value = d.maxVisits
-          openModal(modal, btn)
-        })
-      })
-    }
-
-    // Deactivate confirmation — point the modal form at the chosen plan.
-    const deactivateModal = document.getElementById('deactivate-plan-modal')
-    if (deactivateModal) {
-      const deactivateForm = deactivateModal.querySelector('form')
-      const deactivateName = deactivateModal.querySelector('[data-deactivate-name]')
-      const deactivateUsage = deactivateModal.querySelector('[data-deactivate-usage]')
-
-      document.querySelectorAll('[data-deactivate-plan]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const d = btn.dataset
-          const usage = Number(d.usage || '0')
-          deactivateForm.action = '/plans/' + d.id + '/remove'
-          deactivateName.textContent = d.name
-          deactivateUsage.textContent = usage === 0
-            ? 'No subscriptions use this plan yet.'
-            : usage + ' subscription' + (usage === 1 ? '' : 's') + ' currently use this plan — their dates and prices stay unchanged.'
-          openModal(deactivateModal, btn)
-        })
-      })
-    }
-  })
-</script>
