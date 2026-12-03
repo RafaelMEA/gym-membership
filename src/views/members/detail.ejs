@@ -50,7 +50,7 @@
       </div>
       <div>
         <dt class="text-xs uppercase tracking-wider text-faint">Status</dt>
-        <dd class="mt-1"><span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold <%= membership.chipClass %>"><%= membership.label %></span></dd>
+        <dd class="mt-1"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold <%= membership.chipClass %>"><%= membership.label %></span></dd>
       </div>
     </dl>
   </div>
@@ -65,7 +65,7 @@
       <p class="mt-1 text-xs text-muted"><%= membership.period %></p>
       <% if (typeof membership.daysLeft === 'number') { %>
         <p class="mt-3">
-          <span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold
+          <span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold
                        <%= membership.daysLeft <= 7
                              ? 'bg-brand-600/15 text-brand-400 ring-1 ring-brand-600/40'
                              : 'bg-zinc-800 text-zinc-400' %>">
@@ -121,7 +121,7 @@
             <tr class="transition-colors hover:bg-panel-2/60">
               <td class="px-5 py-3 text-zinc-200"><span class="block max-w-[14rem] truncate" title="<%= s.planName %>"><%= s.planName %></span></td>
               <td class="px-5 py-3 text-zinc-400"><%= s.period %></td>
-              <td class="px-5 py-3"><span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold <%= s.chipClass %>"><%= s.statusLabel %></span></td>
+              <td class="px-5 py-3"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold <%= s.chipClass %>"><%= s.statusLabel %></span></td>
               <td class="px-5 py-3 text-right text-muted"><%= s.autoRenew ? 'Yes' : '—' %></td>
             </tr>
           <% }) %>
@@ -167,7 +167,7 @@
       <span class="text-faint">·</span>
       <%= stats.visits %> all-time
     </p>
-    <div class="flex items-center gap-3 text-[11px] text-faint">
+    <div class="flex items-center gap-3 text-xs text-faint">
       <span class="flex items-center gap-1.5">
         <span class="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-2.5 w-2.5" aria-hidden="true" focusable="false"><path d="M20 6L9 17l-5-5"/></svg>
@@ -184,7 +184,7 @@
   <div class="px-3 py-4 sm:px-5">
     <div class="grid grid-cols-7 gap-1 sm:gap-2">
       <% ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach((d) => { %>
-        <div class="pb-1 text-center text-[10px] font-semibold uppercase tracking-wider text-faint sm:text-[11px]"><%= d %></div>
+        <div class="pb-1 text-center text-xs font-semibold uppercase tracking-wider text-faint"><%= d %></div>
       <% }) %>
     </div>
 
@@ -194,7 +194,7 @@
              class="relative min-h-[3.5rem] rounded-lg border p-1.5 sm:min-h-[4.75rem] sm:p-2
                     <%= d.inMonth ? 'border-line bg-panel-2/40' : 'border-transparent' %>
                     <%= d.isToday ? 'ring-1 ring-brand-600/60' : '' %>">
-          <span class="text-[11px] font-medium sm:text-xs
+          <span class="text-xs font-medium
                        <%= !d.inMonth ? 'text-faint' : d.isToday ? 'text-brand-400' : 'text-muted' %>"><%= d.day %></span>
 
           <% if (d.count > 0) { %>
@@ -202,7 +202,7 @@
               <span class="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30 sm:h-6 sm:w-6">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" focusable="false"><path d="M20 6L9 17l-5-5"/></svg>
               </span>
-              <span class="hidden truncate text-[10px] font-medium text-emerald-400 sm:inline">
+              <span class="hidden truncate text-xs font-medium text-emerald-400 sm:inline">
                 <%= d.count > 1 ? `${d.count} visits` : d.firstTime %>
               </span>
             </div>
@@ -237,7 +237,7 @@
             <tr class="transition-colors hover:bg-panel-2/60">
               <td class="px-5 py-3 text-muted"><span class="block max-w-[12rem] truncate" title="<%= p.referenceNo %>"><%= p.referenceNo %></span></td>
               <td class="px-5 py-3 font-medium text-zinc-200"><%= p.amount %></td>
-              <td class="px-5 py-3"><span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold <%= p.statusClass %>"><%= p.statusLabel %></span></td>
+              <td class="px-5 py-3"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold <%= p.statusClass %>"><%= p.statusLabel %></span></td>
               <td class="hidden px-5 py-3 text-zinc-400 sm:table-cell"><%= p.paidAt %></td>
             </tr>
           <% }) %>

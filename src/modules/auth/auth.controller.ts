@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { registerStaff, loginStaff } from "./staff.service.js";
 import { env } from "../../config/env.js";
+import { AppError } from "../../middleware/error.js";
 
 export async function register(
   req: Request,
@@ -8,6 +9,10 @@ export async function register(
   next: NextFunction,
 ) {
   try {
+    if (res.locals.staff?.role !== "admin") {
+      next(new AppError(403, "FORBIDDEN", "Only admins can create staff accounts"));
+      return;
+    }
     const staff = await registerStaff(req.body);
     res.status(201).json({ data: staff });
   } catch (err) {

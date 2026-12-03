@@ -7,7 +7,7 @@
     </p>
   </div>
   <button type="button" data-open-modal="#member-form-modal"
-          class="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-500">
+          class="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
     + Add member
   </button>
 </div>
@@ -15,6 +15,7 @@
 <!-- Search (live: filters as you type, falls back to GET) -->
 <form method="get" action="/members" data-live-search class="mt-6 flex max-w-lg gap-2">
   <input type="search" name="q" value="<%= q %>" placeholder="Search name, email or membership no…"
+         aria-label="Search members"
          maxlength="100" autocomplete="off" spellcheck="false"
          class="w-full rounded-lg border border-line bg-panel px-3.5 py-2.5 text-sm text-white placeholder-faint outline-none transition focus-visible:border-brand-600 focus-visible:ring-2 focus-visible:ring-brand-600/30">
   <button type="submit" class="rounded-lg border border-line bg-panel-2 px-4 text-sm font-medium text-zinc-300 transition-colors hover:border-brand-600/60 hover:text-white disabled:cursor-not-allowed disabled:opacity-50">Search</button>
