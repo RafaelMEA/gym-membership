@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { showLogin, login, logout, dashboard } from './web.controller.js'
+import * as landingPages from './landing.pages.js'
 import * as membersPages from './members.pages.js'
 import * as subscriptionsPages from './subscriptions.pages.js'
 import * as plansPages from './plans.pages.js'
@@ -14,7 +15,17 @@ const router = Router()
 router.get('/login', redirectIfAuthed, showLogin)
 router.post('/login', login)
 router.post('/logout', logout)
-router.get('/', requirePageAuth, dashboard)
+// Public entry point. Signed-in staff keep landing on the dashboard they
+// have today; everyone else gets the landing page. requirePageAuth only
+// runs once the session token actually verifies, so a visitor is never
+// bounced to /login on the way in.
+router.get('/', (req, res, next) => {
+  if (!landingPages.hasStaffSession(req)) return landingPages.index(req, res, next)
+  requirePageAuth(req, res, (err?: unknown) => {
+    if (err) return next(err)
+    dashboard(req, res, next)
+  })
+})
 
 // Members — pages call the same services the API does, then render HTML
 router.get('/members', requirePageAuth, membersPages.list)
