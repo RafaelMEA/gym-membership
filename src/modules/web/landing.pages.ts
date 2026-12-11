@@ -74,6 +74,7 @@ export interface GalleryItem {
 interface LandingModel {
   title: string
   logo: AssetImage
+  hero: AssetImage
   rates: Rate[]
   rateNotes: string[]
   ratePoster: AssetImage | null
@@ -97,6 +98,18 @@ const IMAGE_SIZE: Record<string, [number, number]> = {
   'promo_2026.jpg': [1122, 1402],
   'map_and_directions_to_gym.jpg': [945, 1541],
   'map_and_directions_to_gym_2.jpg': [1080, 1649],
+}
+
+/**
+ * information.json gives every gallery photo the same generic description,
+ * so alt text that actually distinguishes the images lives here. Both
+ * collages are four-panel compositions; the hero shot is never shown twice.
+ */
+const GALLERY_ALT: Record<string, string> = {
+  'pic1.jpg':
+    'Four-panel collage of dumbbells, benches and cable machines inside ARMZTRONG GYM',
+  'pic3.jpg':
+    'Four-panel collage of treadmills, plate machines and free weights inside ARMZTRONG GYM',
 }
 
 /**
@@ -135,6 +148,17 @@ function readInformation(): InformationFile {
 }
 
 /**
+ * information.json writes dates as "december 31, 2026"; presentation
+ * capitalizes month names without touching any other wording.
+ */
+function capitalizeMonths(line: string): string {
+  return line.replace(
+    /\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/gi,
+    (month) => month.charAt(0).toUpperCase() + month.slice(1).toLowerCase(),
+  )
+}
+
+/**
  * Split a promo description into lines. The gym name and branch lines are
  * left out: the page already states the confirmed spelling (ARMZTRONG GYM)
  * in the header, footer and hero, and PRODUCT.md records that the
@@ -144,6 +168,7 @@ function sourceLines(description: string): string[] {
   return description
     .split(/\r?\n|\/n/)
     .map((line) => line.trim())
+    .map(capitalizeMonths)
     .filter((line) => line !== '')
     .filter((line) => !/^(armstrong gym|gen luna branch)$/i.test(line))
 }
@@ -222,13 +247,22 @@ function buildModel(): LandingModel {
     sourceLines(promo.description).some((line) => LONG_TERM.test(line)),
   )
 
+  // The hero uses the clean single shot (pic2.jpg); the gallery shows the
+  // remaining photos so the same image never appears twice on the page.
+  const hero =
+    assetFor('pic2.jpg') ?? { url: '/assets/pic2.jpg', width: 2048, height: 1155 }
+
   const gallery = (info.inside_gym_pictures ?? [])
     .map((picture) => {
       const image = assetFor(picture.picture_name)
       if (!image) return null
-      return { image, alt: picture.description ?? 'Inside ARMZTRONG GYM' }
+      const name = image.url.replace('/assets/', '')
+      const alt = GALLERY_ALT[name] ?? picture.description ?? 'Inside ARMZTRONG GYM'
+      return { image, alt }
     })
-    .filter((item): item is GalleryItem => item !== null)
+    .filter(
+      (item): item is GalleryItem => item !== null && item.image.url !== hero.url,
+    )
 
   const maps = (info.map_and_direction_to_gym ?? [])
     .map((picture) => assetFor(picture.picture_name))
@@ -239,8 +273,9 @@ function buildModel(): LandingModel {
     assetFor('logo.jpeg') ?? { url: '/assets/logo.jpeg', width: 447, height: 447 }
 
   return {
-    title: 'Home',
+    title: 'Rates, promos & directions',
     logo,
+    hero,
     rates,
     rateNotes: notes,
     ratePoster: poster,

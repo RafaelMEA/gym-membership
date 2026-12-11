@@ -2,6 +2,16 @@
   // Public landing page. Content (prices, promo lines, photos) is parsed
   // from information.json by landing.pages.ts — this template only lays
   // it out and carries the fixed brand copy that PRODUCT.md records.
+  //
+  // Hero headline built from the parsed rates so it can never drift
+  // from information.json.
+  const rateHeadline = rates
+    .map((rate) =>
+      rate.label === 'Per session'
+        ? `${rate.note ? `${rate.note} ` : ''}${rate.value} per session`
+        : `${rate.value} ${rate.note} for ${rate.label.toLowerCase()}`,
+    )
+    .join(' · ')
 %>
 <!DOCTYPE html>
 <html lang="en" class="motion-safe:scroll-smooth">
@@ -25,8 +35,8 @@
        (hero photo, white map images) lift the background under the
        red wordmark and drop it below AA. -->
   <header class="sticky top-0 z-40 border-b border-line bg-ink">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-      <a href="/" class="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <a href="/" class="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
         <img src="<%= logo.url %>" alt="ARMZTRONG GYM logo" width="<%= logo.width %>" height="<%= logo.height %>" decoding="async"
              class="h-11 w-11 rounded-xl object-cover ring-1 ring-line">
         <span class="leading-tight">
@@ -36,34 +46,24 @@
       </a>
 
       <nav aria-label="Page sections" class="hidden items-center gap-6 md:flex">
-        <a href="#rates" class="rounded px-1 py-2.5 text-sm font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">Rates</a>
-        <a href="#promos" class="rounded px-1 py-2.5 text-sm font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">Long-term promo</a>
-        <a href="#gallery" class="rounded px-1 py-2.5 text-sm font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">Gallery</a>
-        <a href="#location" class="rounded px-1 py-2.5 text-sm font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">Location</a>
+        <a href="#rates" class="rounded px-1 py-2.5 text-sm font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">Rates</a>
+        <a href="#promos" class="rounded px-1 py-2.5 text-sm font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">Long-term promo</a>
+        <a href="#gallery" class="rounded px-1 py-2.5 text-sm font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">Gallery</a>
+        <a href="#location" class="rounded px-1 py-2.5 text-sm font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">Location</a>
       </nav>
 
-      <button type="button" data-open-modal="#login-choice-modal" class="btn btn-primary shrink-0">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true" focusable="false"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
-        Log in
+      <button type="button" data-open-modal="#login-choice-modal" class="btn btn-primary shrink-0 px-3 sm:px-4">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden h-4 w-4 sm:block" aria-hidden="true" focusable="false"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+        Staff log in
       </button>
-    </div>
-
-    <!-- Section links for small screens -->
-    <div class="border-t border-line md:hidden">
-      <nav aria-label="Page sections" class="mx-auto flex max-w-6xl gap-5 overflow-x-auto px-4 py-2.5 text-sm sm:px-6">
-        <a href="#rates" class="whitespace-nowrap rounded px-1 py-2.5 font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">Rates</a>
-        <a href="#promos" class="whitespace-nowrap rounded px-1 py-2.5 font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">Long-term promo</a>
-        <a href="#gallery" class="whitespace-nowrap rounded px-1 py-2.5 font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">Gallery</a>
-        <a href="#location" class="whitespace-nowrap rounded px-1 py-2.5 font-medium text-muted transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">Location</a>
-      </nav>
     </div>
   </header>
 
   <main id="main-content" tabindex="-1">
     <!-- ── Hero ─────────────────────────────────────────── -->
     <section class="relative isolate overflow-hidden">
-      <img src="/assets/pic1.jpg" alt="Inside ARMZTRONG GYM — equipment and workout area"
-           width="2048" height="1072" fetchpriority="high" decoding="async"
+      <img src="<%= hero.url %>" alt="Dumbbell rack and Smith machine in the free-weight area at ARMZTRONG GYM"
+           width="<%= hero.width %>" height="<%= hero.height %>" fetchpriority="high" decoding="async"
            class="absolute inset-0 -z-20 h-full w-full object-cover brightness-[0.55]">
       <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/60 md:via-ink/80 md:to-ink/35" aria-hidden="true"></div>
       <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/30 to-transparent" aria-hidden="true"></div>
@@ -77,15 +77,17 @@
             <span class="text-brand-500">STAY CONSISTENT.</span>
           </h1>
 
-          <p class="mt-5 max-w-xl text-base leading-relaxed text-zinc-100 sm:text-lg">
-            As low as ₱50 per session · ₱450 per month for students · ₱550 for regular members.
-          </p>
+          <% if (rateHeadline) { %>
+            <p class="mt-5 max-w-xl text-base leading-relaxed text-zinc-100 sm:text-lg">
+              <%= rateHeadline %>.
+            </p>
+          <% } %>
           <p class="mt-2 text-sm text-zinc-300">Lower General Luna Road (below Mang Inasal)</p>
 
           <div class="mt-8 flex flex-wrap gap-3">
             <button type="button" data-open-modal="#login-choice-modal" class="btn btn-primary px-6 py-3 text-base">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true" focusable="false"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
-              Log in
+              Staff log in
             </button>
             <a href="#rates" class="btn btn-secondary px-6 py-3 text-base">See membership rates</a>
           </div>
@@ -95,10 +97,10 @@
 
     <!-- ── Rates ────────────────────────────────────────── -->
     <% if (rates.length > 0) { %>
-      <section id="rates" class="scroll-mt-36 border-b border-line md:scroll-mt-28">
+      <section id="rates" class="scroll-mt-24 border-b border-line md:scroll-mt-28">
         <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div class="max-w-2xl">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-400">Current promo</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-400">Pricing</p>
             <h2 class="mt-3 font-display text-4xl tracking-wide text-white sm:text-5xl">Membership rates</h2>
             <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
               Prices at the General Luna Branch, in Philippine pesos.
@@ -107,8 +109,9 @@
 
           <div class="mt-10 grid gap-8 lg:items-start lg:grid-cols-[16rem_1fr]">
             <% if (ratePoster) { %>
-              <figure class="rounded-xl border border-line bg-panel p-3">
-                <img src="<%= ratePoster.url %>" alt="ARMZTRONG GYM current promo poster"
+              <!-- Numbers first on small screens; the poster repeats them below. -->
+              <figure class="order-last rounded-xl border border-line bg-panel p-3 lg:order-none">
+                <img src="<%= ratePoster.url %>" alt="ARMZTRONG GYM membership rates poster"
                      width="<%= ratePoster.width %>" height="<%= ratePoster.height %>"
                      loading="lazy" decoding="async"
                      class="h-auto w-full rounded-lg">
@@ -143,7 +146,7 @@
 
     <!-- ── Long-term promo ──────────────────────────────── -->
     <% if (longTerm) { %>
-      <section id="promos" class="scroll-mt-36 border-b border-line md:scroll-mt-28">
+      <section id="promos" class="scroll-mt-24 border-b border-line md:scroll-mt-28">
         <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div class="max-w-2xl">
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-400">Promo</p>
@@ -159,7 +162,8 @@
 
           <div class="mt-10 grid gap-8 lg:items-start lg:grid-cols-[16rem_1fr]">
             <% if (longTerm.image) { %>
-              <figure class="rounded-xl border border-line bg-panel p-3">
+              <!-- Table first on small screens; the poster repeats it below. -->
+              <figure class="order-last rounded-xl border border-line bg-panel p-3 lg:order-none">
                 <img src="<%= longTerm.image.url %>" alt="ARMZTRONG GYM long-term promo poster"
                      width="<%= longTerm.image.width %>" height="<%= longTerm.image.height %>"
                      loading="lazy" decoding="async"
@@ -203,7 +207,7 @@
 
     <!-- ── Gallery ──────────────────────────────────────── -->
     <% if (gallery.length > 0) { %>
-      <section id="gallery" class="scroll-mt-36 border-b border-line md:scroll-mt-28">
+      <section id="gallery" class="scroll-mt-24 border-b border-line md:scroll-mt-28">
         <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div class="max-w-2xl">
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-400">The gym</p>
@@ -213,7 +217,7 @@
             </p>
           </div>
 
-          <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul class="mt-10 grid gap-4 sm:grid-cols-2">
             <% gallery.forEach((item) => { %>
               <li class="overflow-hidden rounded-xl border border-line bg-panel">
                 <img src="<%= item.image.url %>" alt="<%= item.alt %>"
@@ -228,7 +232,7 @@
     <% } %>
 
     <!-- ── Location ─────────────────────────────────────── -->
-    <section id="location" class="scroll-mt-36 border-b border-line md:scroll-mt-28">
+    <section id="location" class="scroll-mt-24 border-b border-line md:scroll-mt-28">
       <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div class="max-w-2xl">
           <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-400">Directions</p>
@@ -247,7 +251,7 @@
                      alt="<%= index === 0 ? 'Map and directions to ARMZTRONG GYM' : 'Directions to ARMZTRONG GYM, General Luna Branch' %>"
                      width="<%= map.width %>" height="<%= map.height %>"
                      loading="lazy" decoding="async"
-                     class="h-auto w-full rounded-lg">
+                     class="mx-auto block h-auto max-h-[26rem] w-auto max-w-full rounded-lg">
               </li>
             <% }) %>
           </ul>
@@ -264,7 +268,7 @@
         </p>
         <button type="button" data-open-modal="#login-choice-modal" class="btn btn-primary mt-1 px-6 py-3 text-base">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true" focusable="false"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
-          Log in
+          Staff log in
         </button>
       </div>
     </section>
@@ -296,39 +300,24 @@
          class="relative w-full max-w-xl rounded-2xl border border-line bg-panel shadow-2xl shadow-black/60">
       <header class="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
         <div>
-          <h2 id="login-choice-title" class="font-display text-2xl tracking-wide text-white">Sign in</h2>
-          <p class="mt-0.5 text-xs text-muted">Choose the account you want to use.</p>
+          <h2 id="login-choice-title" class="font-display text-2xl tracking-wide text-white">Staff sign in</h2>
+          <p class="mt-0.5 text-xs text-muted">For ARMZTRONG GYM staff and admins.</p>
         </div>
         <button type="button" data-close-modal aria-label="Close dialog"
-                class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-faint transition-colors hover:bg-panel-2 hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">
+                class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-faint transition-colors hover:bg-panel-2 hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-5 w-5" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </header>
 
-      <div class="grid gap-4 p-6 sm:grid-cols-2">
-        <!-- Admin login goes to the existing staff sign-in. -->
-        <a href="/login" data-initial-focus class="group flex flex-col gap-2 rounded-xl border border-line bg-panel-2 p-5 transition-colors hover:border-brand-600/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">
+      <div class="grid gap-4 p-6">
+        <!-- The only sign-in that exists: staff and admins. -->
+        <a href="/login" data-initial-focus class="group flex flex-col gap-2 rounded-xl border border-line bg-panel-2 p-5 transition-colors hover:border-brand-600/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
           <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600/15 text-brand-400 ring-1 ring-brand-600/40">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true" focusable="false"><path d="M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
           </span>
-          <span class="font-display text-xl tracking-wide text-white">Admin login</span>
-          <span class="text-sm leading-relaxed text-muted">Staff and admins manage members, payments and attendance.</span>
+          <span class="font-display text-xl tracking-wide text-white">Staff login</span>
+          <span class="text-sm leading-relaxed text-muted">Admins and staff manage members, payments and attendance.</span>
           <span class="mt-1 text-sm font-semibold text-brand-400 transition-colors group-hover:text-brand-300">Continue →</span>
-        </a>
-
-        <!--
-          Member login: members will sign in on their own page once it is
-          built. Until then this points at the only sign-in that exists, so
-          the choice stays functional — repoint this href when the member
-          page lands.
-        -->
-        <a href="/login" class="group flex flex-col gap-2 rounded-xl border border-line bg-panel-2 p-5 transition-colors hover:border-brand-600/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50">
-          <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-800 text-zinc-300 ring-1 ring-line">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true" focusable="false"><path d="M4 7h16v13H4z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
-          </span>
-          <span class="font-display text-xl tracking-wide text-white">Member login</span>
-          <span class="text-sm leading-relaxed text-muted">Sign in with your member account to see your own membership.</span>
-          <span class="mt-1 text-sm font-semibold text-zinc-300 transition-colors group-hover:text-white">Continue →</span>
         </a>
       </div>
 
@@ -337,7 +326,5 @@
       </p>
     </div>
   </div>
-
-  <%- include('../layout/toast.ejs') %>
 </body>
 </html>
